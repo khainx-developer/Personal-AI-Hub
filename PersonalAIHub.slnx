@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PersonalAIHub.Domain/PersonalAIHub.Domain.csproj" />
+    <Project Path="src/PersonalAIHub.Application/PersonalAIHub.Application.csproj" />
+    <Project Path="src/PersonalAIHub.Infrastructure/PersonalAIHub.Infrastructure.csproj" />
+    <Project Path="src/PersonalAIHub.Api/PersonalAIHub.Api.csproj" />
+    <Project Path="src/PersonalAIHub.Worker/PersonalAIHub.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PersonalAIHub.Domain.Tests/PersonalAIHub.Domain.Tests.csproj" />
+    <Project Path="tests/PersonalAIHub.Application.Tests/PersonalAIHub.Application.Tests.csproj" />
+    <Project Path="tests/PersonalAIHub.Infrastructure.Tests/PersonalAIHub.Infrastructure.Tests.csproj" />
+    <Project Path="tests/PersonalAIHub.Api.Tests/PersonalAIHub.Api.Tests.csproj" />
+    <Project Path="tests/PersonalAIHub.Worker.Tests/PersonalAIHub.Worker.Tests.csproj" />
+  </Folder>
+</Solution>
