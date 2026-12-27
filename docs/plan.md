@@ -6,7 +6,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 
 ## Milestone 1: core infrastructure
 
-- [ ] Repository and solution structure (`PersonalAIHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`)
+- [x] Repository and solution structure (`PersonalAIHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`)
 - [ ] Architecture decision records in `docs/decisions/`
 - [ ] Core Docker Compose: PostgreSQL, Qdrant, Ollama, pinned image versions
 - [ ] ASP.NET Core API and Worker hosts

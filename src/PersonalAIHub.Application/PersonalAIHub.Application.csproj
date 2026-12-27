@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PersonalAIHub.Domain\PersonalAIHub.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
