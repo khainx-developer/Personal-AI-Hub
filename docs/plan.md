@@ -1,6 +1,6 @@
 # Implementation plan
 
-Current focus: **Milestone 1, core infrastructure.** Not started. The first task is creating the solution (`PersonalAIHub.slnx`).
+Current focus: **Milestone 1, core infrastructure.** In progress. Current item: architecture decision records.
 
 Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-design.md#14-implementation-roadmap) and the initial backlog in §15. Tick a box only when the work is built, tested and passing.
 
