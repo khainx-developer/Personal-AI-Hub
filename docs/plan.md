@@ -1,6 +1,6 @@
 # Implementation plan
 
-Current focus: **Milestone 1, core infrastructure.** In progress. Current item: architecture decision records.
+Current focus: **Milestone 1, core infrastructure.** In progress. Current item: core Docker Compose (PostgreSQL, Qdrant, Ollama).
 
 Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-design.md#14-implementation-roadmap) and the initial backlog in §15. Tick a box only when the work is built, tested and passing.
 
@@ -8,7 +8,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 
 - [x] Repository and solution structure (`PersonalAIHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`)
 - [x] Architecture decision records in `docs/decisions/`
-- [ ] Core Docker Compose: PostgreSQL, Qdrant, Ollama, pinned image versions
+- [x] Core Docker Compose: PostgreSQL, Qdrant, Ollama, pinned image versions
 - [ ] ASP.NET Core API and Worker hosts
 - [ ] React application shell
 - [ ] Authentication for the home user
@@ -17,12 +17,14 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [ ] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback
 - [ ] Backup and restore procedure
 
+Note: backup and restore for the new stores (Postgres, Qdrant and Ollama volumes) is a follow-up under the Backup and restore item.
+
 Acceptance:
 
-- [ ] All core containers start reliably
+- [x] All core containers start reliably
 - [ ] API persists and retrieves a test record
 - [ ] API calls the local model runtime
-- [ ] Data survives container recreation
+- [x] Data survives container recreation
 - [ ] No internal service is publicly exposed
 
 ## Milestone 2: knowledge engine
