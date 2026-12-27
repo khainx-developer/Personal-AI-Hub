@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+node_modules/
+TestResults/
+/artifacts/
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+.claude/settings.local.json
+.claude/worktrees/
+data/
+.dev/
+.playwright-mcp/
