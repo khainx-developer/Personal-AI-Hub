@@ -1,13 +1,13 @@
 # Implementation plan
 
-Current focus: **Milestone 1, core infrastructure.** Not started. The first task is creating the solution (`PersonalAIHub.slnx`).
+Current focus: **Milestone 1, core infrastructure.** In progress. Current item: architecture decision records.
 
 Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-design.md#14-implementation-roadmap) and the initial backlog in §15. Tick a box only when the work is built, tested and passing.
 
 ## Milestone 1: core infrastructure
 
 - [x] Repository and solution structure (`PersonalAIHub.slnx`, `Directory.Build.props`, `Directory.Packages.props`)
-- [ ] Architecture decision records in `docs/decisions/`
+- [x] Architecture decision records in `docs/decisions/`
 - [ ] Core Docker Compose: PostgreSQL, Qdrant, Ollama, pinned image versions
 - [ ] ASP.NET Core API and Worker hosts
 - [ ] React application shell
