@@ -1,5 +1,7 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +29,11 @@ public sealed class AuthTestFactory : WebApplicationFactory<Program>
 
     public IReadOnlyDictionary<string, string?> ExtraConfig { get; init; } = new Dictionary<string, string?>();
 
+    public TimeProvider? TimeProviderOverride { get; init; }
+
+    // Adds a test-only protected route; production maps none yet.
+    public bool MapTestProtectedRoute { get; init; }
+
     public TimeSpan LoginWindow { get; init; } = TimeSpan.FromHours(1);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -46,8 +53,37 @@ public sealed class AuthTestFactory : WebApplicationFactory<Program>
             });
             config.AddInMemoryCollection(ExtraConfig);
         });
-        builder.ConfigureServices(s => s.AddSingleton<ILoggerProvider>(Logs));
+        builder.ConfigureServices(s =>
+        {
+            s.AddSingleton<ILoggerProvider>(Logs);
+            if (TimeProviderOverride is not null)
+            {
+                s.AddSingleton(TimeProviderOverride);
+            }
+
+            if (MapTestProtectedRoute)
+            {
+                s.AddSingleton<IStartupFilter>(new TestProtectedRouteStartupFilter());
+            }
+        });
     }
+}
+
+// Runs the same UseAdminAuth as production on a test-only branch, so the route does not ship.
+internal sealed class TestProtectedRouteStartupFilter : IStartupFilter
+{
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.Map("/test", branch =>
+        {
+            branch.UseRouting();
+            branch.UseAdminAuth();
+            branch.UseEndpoints(endpoints =>
+                endpoints.MapGet("/protected", () => Results.Ok(new { secret = "protected-payload" }))
+                    .RequireAuthorization());
+        });
+        next(app);
+    };
 }
 
 public sealed record CapturedLog(

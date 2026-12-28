@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
@@ -69,7 +71,23 @@ public static class AdminAuthServiceCollectionExtensions
             };
         });
 
+        services.AddAuthentication()
+            .AddScheme<AuthenticationSchemeOptions, AdminSessionAuthenticationHandler>(
+                AuthEndpoints.AuthenticationScheme, _ => { });
+        services.AddAuthorizationBuilder()
+            .SetDefaultPolicy(new AuthorizationPolicyBuilder(AuthEndpoints.AuthenticationScheme)
+                .RequireAuthenticatedUser()
+                .Build());
+
         services.AddSingleton<AdminSessionStore>();
         return services;
+    }
+
+    public static IApplicationBuilder UseAdminAuth(this IApplicationBuilder app)
+    {
+        app.UseRateLimiter();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        return app;
     }
 }

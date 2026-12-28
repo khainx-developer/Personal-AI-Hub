@@ -10,12 +10,14 @@ public static class AuthEndpoints
 {
     public const string SessionCookieName = "pah_session";
     public const string LoginRateLimitPolicy = "admin-login";
+    public const string AuthenticationScheme = "pah-session";
 
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/auth/login", LoginAsync)
             .RequireRateLimiting(LoginRateLimitPolicy);
         app.MapGet("/api/auth/session", CheckSession);
+        app.MapPost("/api/auth/logout", Logout);
         return app;
     }
 
@@ -66,7 +68,7 @@ public static class AuthEndpoints
     {
         // Session state must not be served from a shared cache.
         context.Response.Headers.CacheControl = "no-store";
-        var token = context.Request.Cookies[SessionCookieName];
+        var token = ReadSessionToken(context);
         if (!string.IsNullOrEmpty(token) && sessions.IsValid(token))
         {
             return Results.NoContent();
@@ -75,6 +77,28 @@ public static class AuthEndpoints
         return Results.Problem(
             title: "Not signed in",
             statusCode: StatusCodes.Status401Unauthorized);
+    }
+
+    internal static string? ReadSessionToken(HttpContext context) => context.Request.Cookies[SessionCookieName];
+
+    private static IResult Logout(HttpContext context, AdminSessionStore sessions, ILoggerFactory loggerFactory)
+    {
+        var token = ReadSessionToken(context);
+        if (!string.IsNullOrEmpty(token))
+        {
+            sessions.Remove(token);
+        }
+
+        context.Response.Cookies.Delete(SessionCookieName, new CookieOptions
+        {
+            HttpOnly = true,
+            SameSite = SameSiteMode.Strict,
+            Secure = context.Request.IsHttps,
+            Path = "/",
+        });
+        context.Response.Headers.CacheControl = "no-store";
+        loggerFactory.CreateLogger("PersonalAIHub.Api.Auth.Login").LogInformation("Admin logout");
+        return Results.NoContent();
     }
 
     private static bool FixedTimeTextEquals(string a, string b) =>

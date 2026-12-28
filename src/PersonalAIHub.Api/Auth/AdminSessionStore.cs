@@ -41,6 +41,14 @@ internal sealed class AdminSessionStore(TimeProvider time)
         return token;
     }
 
+    public bool Remove(string token)
+    {
+        lock (_writeLock)
+        {
+            return _lastSeen.TryRemove(token, out _);
+        }
+    }
+
     public bool IsValid(string token)
     {
         // The refresh shares _writeLock with Create's eviction, so a token that was just evicted

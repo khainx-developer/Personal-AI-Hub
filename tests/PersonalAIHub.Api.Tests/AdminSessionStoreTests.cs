@@ -4,15 +4,6 @@ namespace PersonalAIHub.Api.Tests;
 
 public sealed class AdminSessionStoreTests
 {
-    private sealed class ManualTimeProvider : TimeProvider
-    {
-        private DateTimeOffset _now = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
-
-        public override DateTimeOffset GetUtcNow() => _now;
-
-        public void Advance(TimeSpan by) => _now += by;
-    }
-
     [Fact]
     public void Token_is_valid_right_after_create()
     {
@@ -110,6 +101,30 @@ public sealed class AdminSessionStoreTests
 
         Assert.Equal(0, overCap);
         Assert.True(store.Count <= AdminSessionStore.MaxSessions);
+    }
+
+    [Fact]
+    public void Remove_invalidates_the_token_and_a_second_remove_returns_false()
+    {
+        var store = new AdminSessionStore(new ManualTimeProvider());
+        var token = store.Create();
+
+        Assert.True(store.Remove(token));
+        Assert.False(store.IsValid(token));
+        Assert.False(store.Remove(token));
+    }
+
+    [Fact]
+    public void Remove_frees_a_slot_under_the_cap()
+    {
+        var store = new AdminSessionStore(new ManualTimeProvider());
+        var tokens = Enumerable.Range(0, AdminSessionStore.MaxSessions).Select(_ => store.Create()).ToArray();
+
+        store.Remove(tokens[^1]);
+        store.Create();
+
+        Assert.True(store.IsValid(tokens[0]));
+        Assert.Equal(AdminSessionStore.MaxSessions, store.Count);
     }
 
     [Fact]

@@ -130,4 +130,45 @@ describe("App", () => {
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
   });
+
+  it("returns to the login view after a successful sign-out", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    render(<App />);
+    const user = await submitLogin();
+    await screen.findByRole("navigation");
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+
+    expect(await screen.findByLabelText("Username")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(url).toBe("/api/auth/logout");
+    expect(init.method).toBe("POST");
+  });
+
+  it("stays signed in and shows an error when sign-out returns 500", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 500 }));
+    render(<App />);
+    const user = await submitLogin();
+    await screen.findByRole("navigation");
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sign-out failed");
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
+  });
+
+  it("stays signed in and shows an error when sign-out hits a network error", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    fetchMock.mockRejectedValueOnce(new TypeError("network down"));
+    render(<App />);
+    const user = await submitLogin();
+    await screen.findByRole("navigation");
+
+    await user.click(screen.getByRole("button", { name: "Sign out" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sign-out failed");
+    expect(screen.getByRole("navigation")).toBeInTheDocument();
+  });
 });
