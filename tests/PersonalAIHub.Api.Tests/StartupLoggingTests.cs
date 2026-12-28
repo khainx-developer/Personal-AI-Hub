@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -11,7 +10,7 @@ public sealed class StartupLoggingTests
     public void Api_start_logs_information_with_message_template()
     {
         var provider = new CapturingLoggerProvider();
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        using var factory = new AuthTestFactory().WithWebHostBuilder(b =>
             b.ConfigureServices(s => s.AddSingleton<ILoggerProvider>(provider)));
 
         using var client = factory.CreateClient();

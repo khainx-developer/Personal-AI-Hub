@@ -1,6 +1,6 @@
 # Implementation plan
 
-Current focus: **Milestone 1, core infrastructure.** In progress. Current item: ASP.NET Core API and Worker hosts.
+Current focus: **Milestone 1, core infrastructure.** In progress. Current item: Authentication for the home user (the shell has a single admin login only; see [ADR 0015](decisions/0015-single-admin-login-in-memory-session.md)).
 
 Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-design.md#14-implementation-roadmap) and the initial backlog in §15. Tick a box only when the work is built, tested and passing.
 
@@ -10,7 +10,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [x] Architecture decision records in `docs/decisions/`
 - [x] Core Docker Compose: PostgreSQL, Qdrant, Ollama, pinned image versions
 - [x] ASP.NET Core API and Worker hosts
-- [ ] React application shell
+- [x] React application shell
 - [ ] Authentication for the home user
 - [ ] Health checks and basic structured logging
 - [ ] Database migrations (EF Core)

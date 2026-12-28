@@ -1,12 +1,10 @@
-using Microsoft.AspNetCore.Mvc.Testing;
-
 namespace PersonalAIHub.Api.Tests;
 
-public sealed class HealthEndpointTests : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthEndpointTests : IClassFixture<AuthTestFactory>
 {
-    private readonly WebApplicationFactory<Program> _factory;
+    private readonly AuthTestFactory _factory;
 
-    public HealthEndpointTests(WebApplicationFactory<Program> factory) => _factory = factory;
+    public HealthEndpointTests(AuthTestFactory factory) => _factory = factory;
 
     [Fact]
     public async Task Live_returns_200_healthy()
