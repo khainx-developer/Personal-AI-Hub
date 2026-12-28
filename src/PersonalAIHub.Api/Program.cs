@@ -15,7 +15,7 @@ builder.Services.AddAdminAuth(builder.Configuration);
 var app = builder.Build();
 
 app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseRateLimiter();
+app.UseAdminAuth();
 app.MapAuthEndpoints();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
