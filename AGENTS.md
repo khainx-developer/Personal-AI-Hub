@@ -116,3 +116,9 @@ Project skills in `.claude/skills/`. Use them when the task matches:
 - Tick the checkboxes in docs/plan.md only for work that is built, tested and passing.
 - Ask before: adding a new infrastructure dependency, changing the data classification model, enabling any cloud provider route, adding an automation that performs a consequential action, or deviating from the technical design.
 - This is a public repository for a personal system. Keep real personal data out of code, fixtures, tests, logs, issues and pull requests: no family names, addresses, device identifiers, account names or document contents. Use obvious placeholders.
+
+## Autonomous runs
+
+- Autopilot never approves a requirement, design or plan that mentions "auth", payment, secrets, migrations, deletes or breaking changes. This applies even when the mention is negated (for example "no auth"). Such tasks need a human approval.
+- Write scope statements in plain terms. When a task is blocked by this rule, ask the user to approve it. Do not reword a task or document to get past the guard.
+- Task descriptions and requirements are checked by the same rule, so keep them consistent with the document.
