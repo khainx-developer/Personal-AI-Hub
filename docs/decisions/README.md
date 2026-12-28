@@ -20,3 +20,4 @@ One file per decision, numbered in order. Template: copy the latest ADR.
 | 0014 | Voice command pipeline | Proposed | [0014-voice-command-pipeline.md](0014-voice-command-pipeline.md) |
 | 0015 | Single admin login with an in-memory session | Accepted | [0015-single-admin-login-in-memory-session.md](0015-single-admin-login-in-memory-session.md) |
 | 0016 | Logout and protected routes | Accepted | [0016-logout-and-protected-routes.md](0016-logout-and-protected-routes.md) |
+| 0017 | Model router table shape | Accepted | [0017-model-router-table-shape.md](0017-model-router-table-shape.md) |

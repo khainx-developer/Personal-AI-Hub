@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using PersonalAIHub.Api.Auth;
 using PersonalAIHub.Api.Health;
 using PersonalAIHub.Api.Logging;
+using PersonalAIHub.Infrastructure.Gateway;
 using PersonalAIHub.Infrastructure.Health;
 using PersonalAIHub.Infrastructure.Logging;
 
@@ -11,6 +12,7 @@ builder.Services.AddDependencyHealthChecks(builder.Configuration);
 builder.Services.AddJsonConsoleLogging(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddAdminAuth(builder.Configuration);
+builder.Services.AddModelRouter(builder.Configuration);
 
 var app = builder.Build();
 
