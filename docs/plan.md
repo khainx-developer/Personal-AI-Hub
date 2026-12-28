@@ -19,7 +19,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 
 Follow-up gap: the PostgreSQL readiness probe has no healthy-path test against a real database, because Testcontainers is deferred. Add one when Testcontainers is approved.
 
-Note: the Model Router skeleton has no policy engine, no usage or audit record and no cloud routes; it refuses any provider except local Ollama and never falls back. Its migration `AddModelRouterTables` is generated but NOT applied; it awaits repository-owner approval before it is applied to any database. The table shape is recorded in [ADR 0017](decisions/0017-model-router-table-shape.md). `routing_rules` and `model_capabilities` join the stores the Backup and restore item must cover (see [backup.md](backup.md)).
+Note: the Model Router skeleton has no policy engine, no usage or audit record and no cloud routes; it refuses any provider except local Ollama and never falls back. Its migration `AddModelRouterTables` is generated but NOT applied; it awaits repository-owner approval before it is applied to any database. The table shape is recorded in [ADR 0017](decisions/0017-model-router-table-shape.md). `routing_rules` and `model_capabilities` join the stores the Backup and restore item must cover (see [backup.md](backup.md)). Deploy steps for the migration (migration bundle, backup first, run as a separate step) are in [the runbook](runbooks/model-router-migration.md).
 
 Note: backup and restore for the new stores (Postgres, Qdrant and Ollama volumes) is a follow-up under the Backup and restore item.
 
