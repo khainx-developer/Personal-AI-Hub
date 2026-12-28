@@ -18,3 +18,4 @@ One file per decision, numbered in order. Template: copy the latest ADR.
 | 0012 | Home Assistant for smart home | Accepted | [0012-home-assistant-smart-home.md](0012-home-assistant-smart-home.md) |
 | 0013 | Docker Compose deployment | Accepted | [0013-docker-compose-deployment.md](0013-docker-compose-deployment.md) |
 | 0014 | Voice command pipeline | Proposed | [0014-voice-command-pipeline.md](0014-voice-command-pipeline.md) |
+| 0015 | Single admin login with an in-memory session | Accepted | [0015-single-admin-login-in-memory-session.md](0015-single-admin-login-in-memory-session.md) |

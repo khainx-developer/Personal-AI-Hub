@@ -1,0 +1,15 @@
+body { margin: 0; font-family: system-ui, sans-serif; }
+.login { max-width: 22rem; margin: 4rem auto; padding: 0 1rem; }
+.login form { display: grid; gap: 1rem; }
+.login label { display: grid; gap: 0.25rem; }
+.shell { display: grid; grid-template: "header header" auto "nav content" 1fr / 14rem 1fr; min-height: 100vh; }
+.shell-header { grid-area: header; padding: 0.75rem 1rem; background: #1f2937; color: #fff; font-weight: 600; }
+.shell-nav { grid-area: nav; padding: 1rem; border-right: 1px solid #e5e7eb; }
+.shell-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.shell-nav button { width: 100%; text-align: left; padding: 0.5rem; border: 0; background: none; cursor: pointer; }
+.shell-nav button[aria-current="page"] { background: #e5e7eb; font-weight: 600; }
+.shell-content { grid-area: content; padding: 1rem 2rem; }
+@media (max-width: 40rem) {
+  .shell { grid-template: "header" auto "nav" auto "content" 1fr / 1fr; }
+  .shell-nav { border-right: 0; border-bottom: 1px solid #e5e7eb; }
+}
