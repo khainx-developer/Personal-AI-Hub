@@ -1,6 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PersonalAIHub.Infrastructure.Tests" />
+    <InternalsVisibleTo Include="PersonalAIHub.Api.Tests" />
+    <InternalsVisibleTo Include="PersonalAIHub.Worker.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PersonalAIHub.Application\PersonalAIHub.Application.csproj" />
     <ProjectReference Include="..\PersonalAIHub.Domain\PersonalAIHub.Domain.csproj" />
   </ItemGroup>

@@ -1,7 +1,9 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace PersonalAIHub.Worker.Tests;
 
@@ -12,7 +14,7 @@ public sealed class WorkerHealthTests
     {
         var ct = TestContext.Current.CancellationToken;
         var builder = Host.CreateApplicationBuilder();
-        builder.Services.AddWorker();
+        builder.Services.AddWorker(builder.Configuration);
         using var host = builder.Build();
 
         var service = host.Services.GetRequiredService<HealthCheckService>();
@@ -20,6 +22,88 @@ public sealed class WorkerHealthTests
 
         Assert.Equal(HealthStatus.Healthy, report.Status);
         Assert.Contains("liveness", report.Entries.Keys);
+    }
+
+    private static IHost BuildHost(params (string Key, string Value)[] settings)
+    {
+        var builder = Host.CreateApplicationBuilder();
+        // Empty values override any dependency variables set on the machine running the tests.
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Postgres"] = string.Empty,
+            ["Qdrant:Url"] = string.Empty,
+            ["Ollama:Url"] = string.Empty,
+        });
+        builder.Configuration.AddInMemoryCollection(settings.ToDictionary(s => s.Key, s => (string?)s.Value));
+        builder.Services.AddWorker(builder.Configuration);
+        return builder.Build();
+    }
+
+    private static int ClosedPort()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+        return port;
+    }
+
+    [Fact]
+    public async Task Liveness_predicate_is_healthy()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var host = BuildHost();
+
+        var report = await host.Services.GetRequiredService<HealthCheckService>()
+            .CheckHealthAsync(r => r.Tags.Contains("live"), ct);
+
+        Assert.Equal(HealthStatus.Healthy, report.Status);
+        Assert.Contains("liveness", report.Entries.Keys);
+    }
+
+    [Fact]
+    public async Task Readiness_is_healthy_with_no_dependencies_configured()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var host = BuildHost();
+
+        var report = await host.Services.GetRequiredService<HealthCheckService>()
+            .CheckHealthAsync(r => r.Tags.Contains("ready"), ct);
+
+        Assert.Equal(HealthStatus.Healthy, report.Status);
+        Assert.Empty(report.Entries);
+    }
+
+    [Fact]
+    public async Task Readiness_is_unhealthy_for_a_dead_dependency_while_liveness_stays_healthy()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var host = BuildHost(("Qdrant:Url", $"http://127.0.0.1:{ClosedPort()}"));
+        var service = host.Services.GetRequiredService<HealthCheckService>();
+
+        var ready = await service.CheckHealthAsync(r => r.Tags.Contains("ready"), ct);
+        var live = await service.CheckHealthAsync(r => r.Tags.Contains("live"), ct);
+
+        Assert.Equal(HealthStatus.Unhealthy, ready.Status);
+        Assert.Equal(HealthStatus.Unhealthy, ready.Entries["qdrant"].Status);
+        Assert.Equal(HealthStatus.Healthy, live.Status);
+    }
+
+    [Theory]
+    [InlineData("Qdrant:Url", "not a url")]
+    [InlineData("Qdrant:Url", "ftp://x")]
+    [InlineData("Qdrant:Url", "/relative")]
+    [InlineData("Ollama:Url", "not a url")]
+    [InlineData("Ollama:Url", "ftp://x")]
+    [InlineData("Ollama:Url", "/relative")]
+    public async Task Invalid_dependency_url_fails_host_start_naming_the_setting(string setting, string value)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var host = BuildHost((setting, value));
+
+        var ex = await Assert.ThrowsAsync<OptionsValidationException>(() => host.StartAsync(ct));
+
+        Assert.Contains(setting, ex.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -42,7 +126,7 @@ public sealed class WorkerHealthTests
         var provider = new CapturingLoggerProvider();
         var builder = Host.CreateApplicationBuilder();
         builder.Logging.AddProvider(provider);
-        builder.Services.AddWorker();
+        builder.Services.AddWorker(builder.Configuration);
         using var host = builder.Build();
 
         await host.StartAsync(ct);
