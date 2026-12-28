@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="PersonalAIHub.Api.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PersonalAIHub.Application\PersonalAIHub.Application.csproj" />
     <ProjectReference Include="..\PersonalAIHub.Infrastructure\PersonalAIHub.Infrastructure.csproj" />
   </ItemGroup>
