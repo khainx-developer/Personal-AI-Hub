@@ -1365,6 +1365,17 @@ Add them only when a demonstrated requirement justifies the complexity.
 
   Remote access           VPN                     Avoid public exposure
                                                   of internal services
+
+  Voice commands          Wake word at home,      Hands-free control for
+                          cloud Vietnamese        the household; cloud
+                          speech-to-text, typed   accuracy for Vietnamese
+                          rules before the local  with rules keeping
+                          model (ADR 0014)        simple commands local
+
+  Open: voice audio       Not decided             Needs a classification
+  classification and                              and policy decision
+  cloud speech provider                           before the cloud route
+                                                  is enabled
   -----------------------------------------------------------------------
 
 ------------------------------------------------------------------------

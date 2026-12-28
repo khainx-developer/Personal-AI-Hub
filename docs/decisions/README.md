@@ -17,3 +17,4 @@ One file per decision, numbered in order. Template: copy the latest ADR.
 | 0011 | Paperless-ngx document management | Accepted | [0011-paperless-ngx-document-management.md](0011-paperless-ngx-document-management.md) |
 | 0012 | Home Assistant for smart home | Accepted | [0012-home-assistant-smart-home.md](0012-home-assistant-smart-home.md) |
 | 0013 | Docker Compose deployment | Accepted | [0013-docker-compose-deployment.md](0013-docker-compose-deployment.md) |
+| 0014 | Voice command pipeline | Proposed | [0014-voice-command-pipeline.md](0014-voice-command-pipeline.md) |

@@ -14,7 +14,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [ ] Authentication for the home user
 - [ ] Health checks and basic structured logging
 - [ ] Database migrations (EF Core)
-- [ ] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback
+- [ ] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback. Task types include speech-to-text and text-to-speech so voice can be added without reshaping the router
 - [ ] Backup and restore procedure
 
 Note: backup and restore for the new stores (Postgres, Qdrant and Ollama volumes) is a follow-up under the Backup and restore item.
@@ -81,8 +81,10 @@ Acceptance:
 ## Milestone 5: smart home
 
 - [ ] Home Assistant integration
+- [ ] Zigbee devices paired through Home Assistant ZHA with a USB coordinator; MQTT is not added unless a device needs it
 - [ ] Read-only entity and state access first
 - [ ] Approved scripts and actions
+- [ ] Typed commands (for example, turn a light on or off) mapped to allowlisted entities by deterministic rules, without an LLM
 - [ ] Selected sensor summaries
 - [ ] Notifications
 - [ ] Audit trail and confirmation UI
@@ -94,6 +96,7 @@ Acceptance:
 - [ ] Only allowlisted actions can be requested
 - [ ] Sensitive actions cannot run without confirmation
 - [ ] Home Assistant keeps working when the hub is offline
+- [ ] A typed light command works while the Ollama and cloud services are stopped
 
 ## Milestone 6: optimization
 
@@ -105,4 +108,9 @@ Start only after measuring real usage.
 - [ ] Reranking
 - [ ] More embedding models or collections
 - [ ] Voice and mobile capture
+- [ ] Room microphone and speaker: wake word runs on the home network, not in the cloud
+- [ ] Vietnamese speech-to-text through a cloud provider, after an ADR and a policy decision on voice audio (see [0014](decisions/0014-voice-command-pipeline.md))
+- [ ] Voice command pipeline: typed rules first, local model second for free-form requests, then confirmation for sensitive actions
+- [ ] Spoken replies through text-to-speech on the room speaker
+- [ ] Measured accuracy of Vietnamese commands in the real rooms, recorded before choosing the speech provider and microphone
 - [ ] Additional integrations
