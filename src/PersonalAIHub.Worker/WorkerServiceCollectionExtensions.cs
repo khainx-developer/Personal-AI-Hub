@@ -1,14 +1,20 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using PersonalAIHub.Infrastructure.Health;
+using PersonalAIHub.Infrastructure.Logging;
 
 namespace PersonalAIHub.Worker;
 
 public static class WorkerServiceCollectionExtensions
 {
-    public static IServiceCollection AddWorker(this IServiceCollection services)
+    public static IServiceCollection AddWorker(this IServiceCollection services, IConfiguration configuration)
     {
         services.TryAddSingleton(TimeProvider.System);
-        services.AddHealthChecks().AddCheck<WorkerLivenessHealthCheck>("liveness");
+        services.AddDependencyHealthChecks(configuration);
+        services.AddJsonConsoleLogging(configuration);
+        services.AddHealthChecks().AddCheck<WorkerLivenessHealthCheck>(
+            "liveness", tags: [DependencyHealthChecksExtensions.LiveTag]);
         services.AddHostedService<StartupHealthReporter>();
         return services;
     }

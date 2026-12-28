@@ -25,49 +25,74 @@ public sealed class AuthTestFactory : WebApplicationFactory<Program>
     // Generous by default so the shared fixture never trips the limiter; rate-limit tests lower it.
     public int LoginPermitLimit { get; init; } = 1000;
 
+    public IReadOnlyDictionary<string, string?> ExtraConfig { get; init; } = new Dictionary<string, string?>();
+
     public TimeSpan LoginWindow { get; init; } = TimeSpan.FromHours(1);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Empty values override any ADMIN_* variables set on the machine running the tests.
-        builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+        // Empty values override any ADMIN_* or dependency variables set on the machine running the tests.
+        builder.ConfigureAppConfiguration((_, config) =>
         {
-            ["ADMIN_USERNAME"] = ConfiguredUsername ?? string.Empty,
-            ["ADMIN_PASSWORD_HASH"] = ConfiguredPasswordHash ?? string.Empty,
-            ["AdminLoginRateLimit:PermitLimit"] = LoginPermitLimit.ToString(CultureInfo.InvariantCulture),
-            ["AdminLoginRateLimit:Window"] = LoginWindow.ToString("c", CultureInfo.InvariantCulture),
-        }));
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ADMIN_USERNAME"] = ConfiguredUsername ?? string.Empty,
+                ["ADMIN_PASSWORD_HASH"] = ConfiguredPasswordHash ?? string.Empty,
+                ["AdminLoginRateLimit:PermitLimit"] = LoginPermitLimit.ToString(CultureInfo.InvariantCulture),
+                ["AdminLoginRateLimit:Window"] = LoginWindow.ToString("c", CultureInfo.InvariantCulture),
+                ["ConnectionStrings:Postgres"] = string.Empty,
+                ["Qdrant:Url"] = string.Empty,
+                ["Ollama:Url"] = string.Empty,
+            });
+            config.AddInMemoryCollection(ExtraConfig);
+        });
         builder.ConfigureServices(s => s.AddSingleton<ILoggerProvider>(Logs));
     }
 }
 
-public sealed class CapturingLoggerProvider : ILoggerProvider
-{
-    private readonly List<string> _messages = [];
+public sealed record CapturedLog(
+    LogLevel Level, string Category, string Message, string Template,
+    IReadOnlyDictionary<string, object?> Values, IReadOnlyList<object?> Scopes);
 
-    public IReadOnlyList<string> Messages
+public sealed class CapturingLoggerProvider : ILoggerProvider, ISupportExternalScope
+{
+    private readonly List<CapturedLog> _entries = [];
+    private IExternalScopeProvider _scopes = new LoggerExternalScopeProvider();
+
+    public IReadOnlyList<CapturedLog> Entries
     {
-        get { lock (_messages) { return [.. _messages]; } }
+        get { lock (_entries) { return [.. _entries]; } }
     }
 
-    public ILogger CreateLogger(string categoryName) => new CapturingLogger(this);
+    public IReadOnlyList<string> Messages => [.. Entries.Select(e => e.Message)];
+
+    public void SetScopeProvider(IExternalScopeProvider scopeProvider) => _scopes = scopeProvider;
+
+    public ILogger CreateLogger(string categoryName) => new CapturingLogger(this, categoryName);
 
     public void Dispose()
     {
     }
 
-    private sealed class CapturingLogger(CapturingLoggerProvider owner) : ILogger
+    private sealed class CapturingLogger(CapturingLoggerProvider owner, string category) : ILogger
     {
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull =>
+            owner._scopes.Push(state);
 
         public bool IsEnabled(LogLevel logLevel) => true;
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
             Func<TState, Exception?, string> formatter)
         {
-            lock (owner._messages)
+            var values = (state as IEnumerable<KeyValuePair<string, object?>>)?
+                .ToDictionary(kv => kv.Key, kv => kv.Value) ?? [];
+            var template = values.GetValueOrDefault("{OriginalFormat}") as string ?? string.Empty;
+            var scopes = new List<object?>();
+            owner._scopes.ForEachScope((scope, list) => list.Add(scope), scopes);
+            var entry = new CapturedLog(logLevel, category, formatter(state, exception), template, values, scopes);
+            lock (owner._entries)
             {
-                owner._messages.Add(formatter(state, exception));
+                owner._entries.Add(entry);
             }
         }
     }
