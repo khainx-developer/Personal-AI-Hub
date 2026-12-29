@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
+using Testcontainers.PostgreSql;
 
 namespace PersonalAIHub.Api.Tests;
 
@@ -71,6 +72,19 @@ public sealed class HealthEndpointTests : IClassFixture<AuthTestFactory>
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
         Assert.Equal("Unhealthy", StatusOf(body, "postgres"));
+    }
+
+    [Fact]
+    public async Task Ready_reports_healthy_postgres()
+    {
+        await using var postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
+        await postgres.StartAsync(Ct);
+        using var factory = FactoryWith((DependencyKeys.Postgres, postgres.GetConnectionString()));
+
+        var (status, body) = await GetReadyAsync(factory);
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal("Healthy", StatusOf(body, "postgres"));
     }
 
     [Theory]
