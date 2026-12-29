@@ -36,7 +36,3 @@ Expect both tables, and in `\d routing_rules` the unique index `ux_routing_rules
 ## Rollback
 
 Rollback is restoring the backup taken above (see [backup.md](../backup.md)). Do not edit a migration, and never edit one after it has been applied anywhere. A schema fix is a new migration.
-
-## Optional: migration bundle
-
-`scripts/build-migrations-bundle.ps1` builds a standalone EF bundle at `artifacts/migrations/efbundle.exe`. It is optional and not part of the deploy. Use it only to inspect or run migrations by hand outside Compose, and only after the backup above. `artifacts/` is ignored by git.

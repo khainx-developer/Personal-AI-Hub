@@ -4,7 +4,7 @@ Status: Accepted
 
 ## Context
 
-The Model Router migration `AddModelRouterTables` was generated but held back: it was to be applied by hand from a migration bundle, as a separate step, after repository-owner approval of each migration (open question Q7 of the requirement). Neither the API nor the Worker migrates at startup.
+The Model Router migration `AddModelRouterTables` was generated but held back: it was to be applied by hand as a separate step, after repository-owner approval of each migration (open question Q7 of the requirement). Neither the API nor the Worker migrates at startup.
 
 ## Decision
 
@@ -13,7 +13,7 @@ The Model Router migration `AddModelRouterTables` was generated but held back: i
 - It reads the connection string only from `ConnectionStrings__Postgres` and never logs it.
 - The owner removed the per-migration approval gate. The approval gate of open question Q7 is superseded by this ADR.
 - A database backup before deploy stays required. Rollback is restoring that backup, not editing a migration.
-- The bundle script `scripts/build-migrations-bundle.ps1` stays as an optional tool and is not part of the deploy.
+- The migrator is the only way the database schema is updated on deploy. No EF migration bundle is used.
 
 ## Consequences
 
