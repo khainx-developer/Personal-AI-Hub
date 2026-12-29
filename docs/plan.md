@@ -15,11 +15,9 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [ ] Health checks and basic structured logging
 - [ ] Database migrations (EF Core)
 - [ ] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback. Task types include speech-to-text and text-to-speech so voice can be added without reshaping the router
-- [ ] Backup and restore procedure
+- [x] Backup and restore procedure ([docs/backup-restore.md](backup-restore.md))
 
 Follow-up gap: the PostgreSQL readiness probe has no healthy-path test against a real database, because Testcontainers is deferred. Add one when Testcontainers is approved.
-
-Note: backup and restore for the new stores (Postgres, Qdrant and Ollama volumes) is a follow-up under the Backup and restore item.
 
 Acceptance:
 

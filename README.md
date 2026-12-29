@@ -50,6 +50,7 @@ The full design, the roadmap and the decisions behind them are in [personal-ai-h
 - [Technical design](personal-ai-hub-technical-design.md): vision, architecture, data model, AI routing, security, roadmap.
 - [Implementation plan](docs/plan.md): milestones, current focus, and task checkboxes.
 - [Decisions log](docs/decisions/): one ADR per file.
+- [Backup and restore](docs/backup-restore.md): what is backed up, retention, restore steps and the restore check.
 - [AGENTS.md](AGENTS.md): guidance for AI coding agents working in this repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to set up, test and send a pull request.
 - [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
