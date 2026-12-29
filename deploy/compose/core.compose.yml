@@ -52,6 +52,20 @@ services:
       retries: 5
       start_period: 15s
 
+  migrator:
+    build:
+      context: ../..
+      dockerfile: src/PersonalAIHub.Migrator/Dockerfile
+    # Runs once and exits. Any service that needs the schema must depend on it with
+    # `condition: service_completed_successfully` (the API and Worker services do so once they exist here).
+    restart: "no"
+    environment:
+      ConnectionStrings__Postgres: ${POSTGRES_CONNECTION_STRING:?Set POSTGRES_CONNECTION_STRING in deploy/compose/.env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
 networks:
   backend:
     internal: true

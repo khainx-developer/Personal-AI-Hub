@@ -21,3 +21,4 @@ One file per decision, numbered in order. Template: copy the latest ADR.
 | 0015 | Single admin login with an in-memory session | Accepted | [0015-single-admin-login-in-memory-session.md](0015-single-admin-login-in-memory-session.md) |
 | 0016 | Logout and protected routes | Accepted | [0016-logout-and-protected-routes.md](0016-logout-and-protected-routes.md) |
 | 0017 | Model router table shape | Accepted | [0017-model-router-table-shape.md](0017-model-router-table-shape.md) |
+| 0018 | Migrator runs migrations on every deploy | Accepted | [0018-migrator-runs-migrations-on-every-deploy.md](0018-migrator-runs-migrations-on-every-deploy.md) |

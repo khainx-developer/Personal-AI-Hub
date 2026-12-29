@@ -3,8 +3,8 @@
 Builds the EF Core migration bundle for AppDbContext. Never connects to a database.
 
 .DESCRIPTION
-Writes artifacts/migrations/efbundle.exe. Running the bundle is a separate, manual deploy step:
-see docs/runbooks/model-router-migration.md.
+Writes artifacts/migrations/efbundle.exe. Optional and not part of the deploy: the migrator service
+applies migrations on every deploy. See docs/runbooks/model-router-migration.md.
 #>
 [CmdletBinding()]
 param(

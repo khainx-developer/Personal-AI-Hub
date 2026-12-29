@@ -1,38 +1,28 @@
-# Runbook: apply the Model Router migration
+# Runbook: deploy the Model Router migration
 
-Migration `AddModelRouterTables` creates `routing_rules` and `model_capabilities` (see [ADR 0017](../decisions/0017-model-router-table-shape.md)). It is generated but **not applied**. Apply it only through the steps below, as a separate deploy step.
-
-## Prerequisites
-
-- Repository-owner approval for `AddModelRouterTables` is recorded (for example on the pull request). Do not continue without it.
-- `dotnet-ef` is available. It is pinned in the local tool manifest `dotnet-tools.json` at the repo root. Restore it with:
-
-  ```powershell
-  dotnet tool restore
-  ```
+Migration `AddModelRouterTables` creates `routing_rules` and `model_capabilities` (see [ADR 0017](../decisions/0017-model-router-table-shape.md)). The migrator applies it automatically on deploy ([ADR 0018](../decisions/0018-migrator-runs-migrations-on-every-deploy.md)). No per-migration approval step and no manual command is needed.
 
 ## REQUIRED: take a database backup first
 
-Take a PostgreSQL backup of the target database **before** running the bundle. Do not run the bundle without a backup you have checked is readable. The procedure is in [backup.md](../backup.md). The full backup and restore procedure is built by task_1afc84e8 (the "Backup and restore procedure" item in [plan.md](../plan.md)); until it lands, a full `pg_dump` of the database is the minimum.
+Take a PostgreSQL backup of the target database **before** every deploy. Do not deploy without a backup you have checked is readable. The procedure is in [backup.md](../backup.md). The full backup and restore procedure is built by task_1afc84e8 (the "Backup and restore procedure" item in [plan.md](../plan.md)); until it lands, a full `pg_dump` of the database is the minimum.
 
-## Build the bundle
+## Deploy
 
-From the repo root on the Windows build machine. This does not connect to a database:
+The `migrator` service in `deploy/compose/core.compose.yml` runs first on every deploy, before the API and Worker start. It applies all pending `AppDbContext` migrations with `Database.Migrate()` and exits.
 
 ```powershell
-.\scripts\build-migrations-bundle.ps1
+docker compose -f deploy/compose/core.compose.yml up -d --build
 ```
 
-The bundle is written to `artifacts/migrations/efbundle.exe`. `artifacts/` is ignored by git.
+- The connection string is read only from the environment variable `ConnectionStrings__Postgres`, which Compose sets from `POSTGRES_CONNECTION_STRING` in `deploy/compose/.env`. That file is never committed. Never write its value in a ticket or a shared command history.
+- Exit code 0 means the schema is current. Any failure exits non-zero and logs only the error type and message, never the connection string.
+- The API and Worker services depend on the migrator with `condition: service_completed_successfully`, so a failed migration stops them from starting. (They are not Compose services yet; add that `depends_on` rule when they are.)
+- An up-to-date database is a no-op that still exits 0.
 
-## Run the bundle
-
-Run it as its own step, after the backup, against the target database. The connection string comes from the environment variable `ConnectionStrings__Postgres` (the same setting the app reads as `ConnectionStrings:Postgres`). Never write its value in a file, a command history you share, or a ticket.
+Check the result:
 
 ```powershell
-# ConnectionStrings__Postgres is already set in this shell from your secret store,
-# for example: Host=<DB_HOST>;Port=5432;Database=<DB_NAME>;Username=<DB_USER>;Password=<DB_PASSWORD>
-.\artifacts\migrations\efbundle.exe --connection $env:ConnectionStrings__Postgres
+docker compose -f deploy/compose/core.compose.yml logs migrator
 ```
 
 ## Verify
@@ -45,9 +35,8 @@ Expect both tables, and in `\d routing_rules` the unique index `ux_routing_rules
 
 ## Rollback
 
-Restore the backup taken above (see [backup.md](../backup.md)). Do not hand-edit the migration, and do not edit it after it has been applied anywhere.
+Rollback is restoring the backup taken above (see [backup.md](../backup.md)). Do not edit a migration, and never edit one after it has been applied anywhere. A schema fix is a new migration.
 
-## Notes
+## Optional: migration bundle
 
-- App startup does not migrate. Neither the API nor the Worker calls `Migrate`.
-- Do not add a Compose migrator service. The bundle is the only supported way to apply this migration.
+`scripts/build-migrations-bundle.ps1` builds a standalone EF bundle at `artifacts/migrations/efbundle.exe`. It is optional and not part of the deploy. Use it only to inspect or run migrations by hand outside Compose, and only after the backup above. `artifacts/` is ignored by git.
