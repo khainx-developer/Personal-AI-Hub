@@ -2,13 +2,17 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="PersonalAIHub.Infrastructure.Tests" />
     <InternalsVisibleTo Include="PersonalAIHub.Api.Tests" />
     <InternalsVisibleTo Include="PersonalAIHub.Worker.Tests" />
+    <InternalsVisibleTo Include="PersonalAIHub.Migrator" />
+    <InternalsVisibleTo Include="PersonalAIHub.Migrator.Tests" />
   </ItemGroup>
 
   <ItemGroup>
