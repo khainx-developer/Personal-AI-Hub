@@ -3,7 +3,7 @@ using PersonalAIHub.Migrator;
 
 using var loggerFactory = LoggerFactory.Create(builder => builder.AddSimpleConsole());
 var runner = new MigrationRunner(loggerFactory.CreateLogger<MigrationRunner>());
-var connectionString = ConnectionStringSource.Resolve(args, Environment.GetEnvironmentVariable);
+var connectionString = ConnectionStringSource.Resolve(Environment.GetEnvironmentVariable);
 
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>

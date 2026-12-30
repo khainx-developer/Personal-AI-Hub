@@ -156,33 +156,17 @@ public sealed class MigrationRunnerTests(PostgresFixture postgres) : IClassFixtu
     }
 
     [Fact]
-    public void Connection_argument_is_picked_up()
+    public void Environment_variable_is_picked_up()
     {
-        var result = ConnectionStringSource.Resolve(["--connection", "from-arg"], _ => null);
-
-        Assert.Equal("from-arg", result);
-    }
-
-    [Fact]
-    public void Environment_variable_is_picked_up_without_an_argument()
-    {
-        var result = ConnectionStringSource.Resolve([], name => name == "ConnectionStrings__Postgres" ? "from-env" : null);
+        var result = ConnectionStringSource.Resolve(name => name == "ConnectionStrings__Postgres" ? "from-env" : null);
 
         Assert.Equal("from-env", result);
     }
 
     [Fact]
-    public void Argument_wins_over_environment_variable()
+    public void Nothing_set_resolves_to_null()
     {
-        var result = ConnectionStringSource.Resolve(["--connection", "from-arg"], _ => "from-env");
-
-        Assert.Equal("from-arg", result);
-    }
-
-    [Fact]
-    public void Nothing_given_resolves_to_null()
-    {
-        Assert.Null(ConnectionStringSource.Resolve([], _ => null));
+        Assert.Null(ConnectionStringSource.Resolve(_ => null));
     }
 }
 
