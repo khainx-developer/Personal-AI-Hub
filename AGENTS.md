@@ -94,7 +94,7 @@ Always build and run the relevant tests before declaring work done. If a command
 ## Testing expectations
 
 - Unit tests for domain rules, ID generation, policy decisions (classification and cloud routing), routing, and context budgeting.
-- Integration tests use real PostgreSQL (Testcontainers). Do not mock the database.
+- Integration tests use real PostgreSQL (Testcontainers once the solution exists). Do not mock the database.
 - Ingestion tests prove idempotency: running a job twice produces the same rows, and a changed source replaces its chunks.
 - Every new tool or endpoint has a test that proves it calls the application layer and enforces its policy and confirmation rules.
 - Model routing changes are checked against the evaluation set before a route's default changes (design section 7.7).

@@ -17,7 +17,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [ ] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback. Task types include speech-to-text and text-to-speech so voice can be added without reshaping the router
 - [x] Backup and restore procedure ([docs/backup-restore.md](backup-restore.md))
 
-Follow-up gap: the PostgreSQL readiness probe has no healthy-path test against a real database. Testcontainers is now approved and used by the Migrator and Infrastructure tests, so add one.
+Follow-up gap: the PostgreSQL readiness probe has no healthy-path test against a real database, because Testcontainers is deferred. Add one when Testcontainers is approved.
 
 Acceptance:
 
