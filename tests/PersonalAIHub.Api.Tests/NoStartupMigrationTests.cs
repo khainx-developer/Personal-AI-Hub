@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
@@ -7,8 +8,8 @@ public sealed class NoStartupMigrationTests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static readonly string[] Forbidden =
-        ["Migrate(", "MigrateAsync", "EnsureCreated", "ExecuteSqlRaw", "ExecuteSqlInterpolated"];
+    private static readonly Regex Forbidden =
+        new(@"\bMigrate(Async)?\b|EnsureCreated|ExecuteSqlRaw|ExecuteSqlInterpolated", RegexOptions.CultureInvariant);
 
     private static string RepoRoot()
     {
@@ -24,6 +25,7 @@ public sealed class NoStartupMigrationTests
     [Theory]
     [InlineData("src/PersonalAIHub.Api")]
     [InlineData("src/PersonalAIHub.Worker")]
+    [InlineData("src/PersonalAIHub.Infrastructure")]
     public void Host_sources_never_apply_migrations(string project)
     {
         var root = Path.Combine(RepoRoot(), project);
@@ -37,7 +39,7 @@ public sealed class NoStartupMigrationTests
             .Where(f =>
             {
                 var text = File.ReadAllText(f);
-                return Forbidden.Any(token => text.Contains(token, StringComparison.Ordinal));
+                return Forbidden.IsMatch(text);
             })
             .ToList();
 
