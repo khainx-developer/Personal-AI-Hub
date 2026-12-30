@@ -13,7 +13,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [x] React application shell
 - [x] Authentication for the home user
 - [ ] Health checks and basic structured logging
-- [ ] Database migrations (EF Core)
+- [x] Database migrations (EF Core)
 - [ ] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback. Task types include speech-to-text and text-to-speech so voice can be added without reshaping the router
 - [x] Backup and restore procedure ([docs/backup-restore.md](backup-restore.md))
 
