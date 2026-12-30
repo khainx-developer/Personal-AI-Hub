@@ -49,7 +49,11 @@ dotnet format PersonalAIHub.slnx --verify-no-changes
 docker compose up -d postgres qdrant ollama    # local infrastructure
 npm ci --prefix web                            # frontend dependencies
 npm run build --prefix web && npm test --prefix web
+powershell -File deploy/backup/backup.ps1                # back up PostgreSQL and documents (-IncludeQdrant optional)
+powershell -File deploy/backup/restore-check.ps1        # restore the newest backup into scratch containers and verify
 ```
+
+Backup and restore: see [docs/backup-restore.md](docs/backup-restore.md). `deploy/compose/core.compose.yml` publishes no ports and puts all services on an `internal: true` network, so scripts reach Postgres and Qdrant through `docker compose exec` or a container on the `backend` network. The Qdrant image has no curl or wget; use bash `/dev/tcp`, as the healthcheck does. Ollama model names are recorded only in `deploy/backup/models.txt`; Compose pins just the image tag.
 
 Working-copy line endings are CRLF (`.gitattributes`, `.editorconfig`). Coding tools write LF, so convert new files to CRLF before the format gate runs.
 
