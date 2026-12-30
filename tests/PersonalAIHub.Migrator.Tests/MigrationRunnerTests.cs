@@ -77,7 +77,7 @@ public sealed class MigrationRunnerTests(PostgresFixture postgres) : IClassFixtu
     }
 
     [Fact]
-    public async Task Applies_the_initial_migration_to_an_empty_database()
+    public async Task Applies_all_migrations_to_an_empty_database()
     {
         var connectionString = await postgres.CreateEmptyDatabaseAsync(Ct);
         var (runner, _) = NewRunner();
@@ -85,10 +85,11 @@ public sealed class MigrationRunnerTests(PostgresFixture postgres) : IClassFixtu
         var exit = await runner.RunAsync(connectionString, Ct);
 
         Assert.Equal(MigrationExitCodes.Success, exit);
-        Assert.Equal(["__EFMigrationsHistory"], await TablesAsync(connectionString));
+        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules"], await TablesAsync(connectionString));
         var history = await HistoryAsync(connectionString);
-        var only = Assert.Single(history);
-        Assert.EndsWith("_Initial", only, StringComparison.Ordinal);
+        Assert.Equal(2, history.Count);
+        Assert.EndsWith("_Initial", history[0], StringComparison.Ordinal);
+        Assert.EndsWith("_AddModelRouter", history[1], StringComparison.Ordinal);
 
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(Ct);
@@ -120,7 +121,7 @@ public sealed class MigrationRunnerTests(PostgresFixture postgres) : IClassFixtu
         Assert.Equal(MigrationExitCodes.Success, second);
         Assert.Equal(tablesAfterFirst, await TablesAsync(connectionString));
         Assert.Equal(historyAfterFirst, await HistoryAsync(connectionString));
-        Assert.Single(historyAfterFirst);
+        Assert.Equal(2, historyAfterFirst.Count);
     }
 
     [Theory]
