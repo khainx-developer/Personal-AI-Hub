@@ -54,9 +54,7 @@ try {
         $pgOk = $true
     }
     catch {
-        $why = "restore failed: $($_.Exception.Message)"
-        Add-Result 'postgres-rowcounts' 'FAIL' $why
-        Add-Result 'postgres-testrecord' 'FAIL' $why
+        Add-Result 'postgres-rowcounts' 'FAIL' "restore failed: $($_.Exception.Message)"
     }
 
     if ($pgOk) {
@@ -74,17 +72,6 @@ try {
         foreach ($k in $act.Keys) { if (-not $exp.ContainsKey($k)) { $diffs += "$k not in backup counts" } }
         if ($diffs.Count -eq 0) { Add-Result 'postgres-rowcounts' 'PASS' "$($exp.Count) table(s)" }
         else { Add-Result 'postgres-rowcounts' 'FAIL' ($diffs -join '; ') }
-
-        $table = $manifest.testRecord.table
-        $key = $manifest.testRecord.key
-        if ($table -notmatch '^[A-Za-z_][A-Za-z0-9_]*$' -or $key -notmatch '^[A-Za-z0-9_-]+$') {
-            Add-Result 'postgres-testrecord' 'FAIL' 'manifest test record has an unsafe name or key'
-        }
-        else {
-            $found = (Invoke-Native 'docker' $psql -InputText "SELECT count(*) FROM $table WHERE key = '$key';" -Throw).Stdout -join ''
-            if ($found.Trim() -eq '1') { Add-Result 'postgres-testrecord' 'PASS' "$table/$key found" }
-            else { Add-Result 'postgres-testrecord' 'FAIL' "$table/$key not found in restored database" }
-        }
     }
 
     # Qdrant: optional. Skipped when the set has no snapshots or -SkipQdrant is given.

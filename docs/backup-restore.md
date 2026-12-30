@@ -21,7 +21,7 @@ Pinned images (from `deploy/compose/core.compose.yml`, also written into each `m
 
 Pinned models: `deploy/backup/models.txt` holds one name per line (`#` lines are comments). It reads `# none pulled yet` until Milestone 2 pins models. Update it whenever a model is pulled.
 
-The backup also keeps a canary row: it creates the table `backup_probe` and upserts the row `probe-001`. This is the "known test record" the restore check looks for. It is the only data the scripts write to the live database.
+The scripts only read from the live database. They never create tables or write rows in it.
 
 ## Where backups go
 
@@ -37,7 +37,7 @@ documents.tar.gz           archive of DOCUMENTS_DIR
 rowcounts.json             row count per table, used by the restore check
 files.json                 file count and SHA-256 per document file
 qdrant\<collection>.snapshot   only with -IncludeQdrant
-manifest.json              image tags, model names, artifact checksums, Qdrant point counts, test record
+manifest.json              image tags, model names, artifact checksums, Qdrant point counts
 ```
 
 ## Run a backup
@@ -70,7 +70,6 @@ The check starts scratch containers from the pinned images on a throwaway intern
 | Condition | PASS when | FAIL when |
 |---|---|---|
 | `postgres-rowcounts` | every table's row count in the restored database equals `rowcounts.json` | any count differs, a table is missing or extra, or `pg_restore` fails |
-| `postgres-testrecord` | `backup_probe` row `probe-001` (from the manifest) is returned by a query on the restored database | the row is not found |
 | `qdrant-pointcount` | each collection in the manifest exists in the scratch Qdrant with the same point count | a collection is missing or the count differs |
 | `files-count-checksums` | the extracted archive has the same file count and SHA-256 per file as `files.json` | any count, checksum, missing or extra file differs |
 

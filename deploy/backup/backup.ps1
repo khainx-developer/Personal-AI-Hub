@@ -30,14 +30,6 @@ try {
     New-Item -ItemType Directory -Path $setPath -Force | Out-Null
     Write-SafeLog "Backup set: $setPath"
 
-    # A fixed canary row that the restore check must find again. It is the only data the scripts write.
-    $probeSql = @"
-CREATE TABLE IF NOT EXISTS backup_probe (key text PRIMARY KEY, set_name text NOT NULL, created_utc timestamptz NOT NULL DEFAULT now());
-INSERT INTO backup_probe (key, set_name) VALUES ('probe-001', '$setName')
-  ON CONFLICT (key) DO UPDATE SET set_name = EXCLUDED.set_name, created_utc = now();
-"@
-    Invoke-Native 'docker' ($pg + @('sh', '-c', $psql)) -InputText $probeSql -Throw | Out-Null
-
     # Counts are taken before and after the dump. A difference means writes happened during the backup.
     $countsBefore = (Invoke-Native 'docker' ($pg + @('sh', '-c', $psql)) -InputText (Get-RowCountSql) -Throw).Stdout -join ''
     Write-SafeLog 'Dumping PostgreSQL'
@@ -90,7 +82,6 @@ INSERT INTO backup_probe (key, set_name) VALUES ('probe-001', '$setName')
         ollamaModels = @(Get-PinnedModels)
         artifacts   = $artifacts
         qdrant      = $qdrantCounts
-        testRecord  = [ordered]@{ table = 'backup_probe'; key = 'probe-001' }
     }
     $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $setPath 'manifest.json') -Encoding Ascii
 
