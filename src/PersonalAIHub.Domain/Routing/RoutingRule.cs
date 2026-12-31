@@ -11,7 +11,7 @@ public sealed class RoutingRule
     // Nullable per design section 8.1: a rule without a model routes nowhere.
     public string? ModelName { get; set; }
 
-    public bool CloudAllowed { get; set; } = true;
+    public bool CloudAllowed { get; set; } = false;
 
     // JSON text, reserved for complexity scoring; unused by the skeleton.
     public string? ComplexityThresholdOverride { get; set; }

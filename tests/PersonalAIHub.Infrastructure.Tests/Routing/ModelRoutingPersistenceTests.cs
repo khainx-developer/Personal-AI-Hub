@@ -115,6 +115,26 @@ public sealed class ModelRoutingPersistenceTests(PostgresFixture postgres) : ICl
     }
 
     [Fact]
+    public async Task Rule_inserted_without_cloud_allowed_reads_back_as_false()
+    {
+        var cs = await postgres.CreateMigratedDatabaseAsync(Ct);
+        await using (var connection = new NpgsqlConnection(cs))
+        {
+            await connection.OpenAsync(Ct);
+            await using var insert = new NpgsqlCommand(
+                "INSERT INTO routing_rules (id, task_type, default_provider, default_model, updated_at) " +
+                "VALUES (@id, 'Chat', 'ollama', 'm1', now())", connection);
+            insert.Parameters.AddWithValue("id", Guid.NewGuid());
+            await insert.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using var read = PostgresFixture.NewContext(cs);
+        var stored = await read.RoutingRules.SingleAsync(Ct);
+
+        Assert.False(stored.CloudAllowed);
+    }
+
+    [Fact]
     public async Task Task_type_is_stored_as_its_name()
     {
         var cs = await postgres.CreateMigratedDatabaseAsync(Ct);

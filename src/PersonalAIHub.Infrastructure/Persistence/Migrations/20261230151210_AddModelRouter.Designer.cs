@@ -90,7 +90,7 @@ namespace PersonalAIHub.Infrastructure.Persistence.Migrations
                     b.Property<bool>("CloudAllowed")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
+                        .HasDefaultValue(false)
                         .HasColumnName("cloud_allowed");
 
                     b.Property<string>("ComplexityThresholdOverride")

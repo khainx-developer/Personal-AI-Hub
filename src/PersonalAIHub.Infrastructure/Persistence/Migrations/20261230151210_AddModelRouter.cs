@@ -38,7 +38,7 @@ namespace PersonalAIHub.Infrastructure.Persistence.Migrations
                     task_type = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     default_provider = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     default_model = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    cloud_allowed = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    cloud_allowed = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     complexity_threshold_override = table.Column<string>(type: "jsonb", nullable: true),
                     updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
                 },

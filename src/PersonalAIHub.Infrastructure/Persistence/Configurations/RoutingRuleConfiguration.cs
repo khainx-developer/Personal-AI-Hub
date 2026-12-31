@@ -14,7 +14,7 @@ internal sealed class RoutingRuleConfiguration : IEntityTypeConfiguration<Routin
         builder.Property(r => r.TaskType).HasColumnName("task_type").HasMaxLength(50).HasConversion<string>().IsRequired();
         builder.Property(r => r.Provider).HasColumnName("default_provider").HasMaxLength(50).IsRequired();
         builder.Property(r => r.ModelName).HasColumnName("default_model").HasMaxLength(200);
-        builder.Property(r => r.CloudAllowed).HasColumnName("cloud_allowed").HasDefaultValue(true).IsRequired();
+        builder.Property(r => r.CloudAllowed).HasColumnName("cloud_allowed").HasDefaultValue(false).IsRequired();
         builder.Property(r => r.ComplexityThresholdOverride).HasColumnName("complexity_threshold_override").HasColumnType("jsonb");
         builder.Property(r => r.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()").IsRequired();
         builder.HasIndex(r => r.TaskType).IsUnique();
