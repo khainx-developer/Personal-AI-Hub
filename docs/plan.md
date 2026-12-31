@@ -1,6 +1,6 @@
 # Implementation plan
 
-Current focus: **Milestone 1, core infrastructure.** In progress. Current item: none open here besides the health-check item (sign-in, sign-out and protected routes are in; see [ADR 0015](decisions/0015-single-admin-login-in-memory-session.md) and [ADR 0016](decisions/0016-logout-and-protected-routes.md)).
+Current focus: **Milestone 1, core infrastructure.** In progress. Current item: health checks and basic structured logging. Sign-in, sign-out, protected routes, EF Core migrations, the Model Router skeleton and backup and restore are done (see [ADR 0015](decisions/0015-single-admin-login-in-memory-session.md) and [ADR 0016](decisions/0016-logout-and-protected-routes.md)).
 
 Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-design.md#14-implementation-roadmap) and the initial backlog in §15. Tick a box only when the work is built, tested and passing.
 
@@ -17,7 +17,7 @@ Source: [personal-ai-hub-technical-design.md §14](../personal-ai-hub-technical-
 - [x] Model Router skeleton: task classification, `routing_rules` and `model_capabilities` tables, single-hop routing with no fallback. Task types include speech-to-text and text-to-speech so voice can be added without reshaping the router
 - [x] Backup and restore procedure ([docs/backup-restore.md](backup-restore.md))
 
-Follow-up gap: the PostgreSQL readiness probe has no healthy-path test against a real database, because Testcontainers is deferred. Add one when Testcontainers is approved.
+Follow-up gap: the PostgreSQL readiness probe has no healthy-path test against a real database. Testcontainers is now approved and used by the Migrator, Infrastructure and Model Router tests, so add one.
 
 Acceptance:
 
