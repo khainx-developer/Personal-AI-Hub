@@ -19,12 +19,15 @@ public sealed class ModelSnapshotTests
     }
 
     [Fact]
-    public void Initial_migration_is_the_only_migration()
+    public void Migrations_are_Initial_then_AddModelRouter()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(Placeholder).Options;
         using var context = new AppDbContext(options);
 
-        var migration = Assert.Single(context.Database.GetMigrations());
-        Assert.EndsWith("_Initial", migration, StringComparison.Ordinal);
+        var migrations = context.Database.GetMigrations().ToList();
+
+        Assert.Equal(2, migrations.Count);
+        Assert.EndsWith("_Initial", migrations[0], StringComparison.Ordinal);
+        Assert.EndsWith("_AddModelRouter", migrations[1], StringComparison.Ordinal);
     }
 }
