@@ -25,7 +25,7 @@ Acceptance:
 - [ ] API persists and retrieves a test record
 - [x] API calls the local model runtime (authenticated `POST /api/ai/chat` returned 200 from `qwen2.5:3b` via Ollama in about 3.2 s; the route is provisional and unbenchmarked)
 - [x] Data survives container recreation
-- [ ] No internal service is publicly exposed
+- [x] No internal service is publicly exposed (`dotnet test PersonalAIHub.slnx` passes `ComposeExposureTests` against the real Compose files; the only exceptions are the two Ollama ones from the opt-in override, the loopback port `127.0.0.1:11434` and the non-internal `access` network, see [ADR 0018](decisions/0018-no-internal-service-publicly-exposed.md))
 
 ## Milestone 2: knowledge engine
 
