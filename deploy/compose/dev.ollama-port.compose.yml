@@ -4,10 +4,17 @@
 #   Start:  docker compose -f deploy/compose/core.compose.yml -f deploy/compose/dev.ollama-port.compose.yml up -d ollama
 #   Pull the pinned model (the name is the line in deploy/backup/models.txt):
 #           docker compose -f deploy/compose/core.compose.yml -f deploy/compose/dev.ollama-port.compose.yml exec ollama ollama pull qwen2.5:3b
-#   Ollama has outbound internet while this override is on, if it is attached to a non-internal network.
-#   Pulling a model needs that access; stop using the override once the model is pulled.
+#   Ollama has outbound internet while this override is on. It is attached to an extra non-internal
+#   bridge network named `egress`, and that network is needed for the port to publish: the `backend`
+#   network is internal, and a port on a container attached only to it is not reachable from the host.
+#   Pulling a model needs the outbound access; stop using the override once the model is pulled.
 #   core.compose.yml is not edited and publishes no ports.
 services:
   ollama:
+    networks: [backend, egress]
     ports:
       - "127.0.0.1:11434:11434"
+
+networks:
+  egress:
+    driver: bridge
