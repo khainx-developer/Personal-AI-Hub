@@ -13,7 +13,7 @@ Procedure for the core stores of the Compose stack in `deploy/compose/core.compo
 
 Qdrant is optional because it holds only derived vectors that can be rebuilt from PostgreSQL and the documents. A snapshot saves the re-embedding time.
 
-The `routing_rules` and `model_capabilities` tables live in the same PostgreSQL database, so the existing `pg_dump` covers them. They need no extra backup step.
+The `routing_rules`, `model_capabilities` and `test_records` tables live in the same PostgreSQL database, so the existing `pg_dump` covers them. They need no extra backup step.
 
 Pinned images (from `deploy/compose/core.compose.yml`, also written into each `manifest.json`):
 

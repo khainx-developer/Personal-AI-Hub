@@ -85,11 +85,12 @@ public sealed class MigrationRunnerTests(PostgresFixture postgres) : IClassFixtu
         var exit = await runner.RunAsync(connectionString, Ct);
 
         Assert.Equal(MigrationExitCodes.Success, exit);
-        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules"], await TablesAsync(connectionString));
+        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules", "test_records"], await TablesAsync(connectionString));
         var history = await HistoryAsync(connectionString);
-        Assert.Equal(2, history.Count);
+        Assert.Equal(3, history.Count);
         Assert.EndsWith("_Initial", history[0], StringComparison.Ordinal);
         Assert.EndsWith("_AddModelRouter", history[1], StringComparison.Ordinal);
+        Assert.EndsWith("_AddTestRecords", history[2], StringComparison.Ordinal);
 
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(Ct);
@@ -121,7 +122,7 @@ public sealed class MigrationRunnerTests(PostgresFixture postgres) : IClassFixtu
         Assert.Equal(MigrationExitCodes.Success, second);
         Assert.Equal(tablesAfterFirst, await TablesAsync(connectionString));
         Assert.Equal(historyAfterFirst, await HistoryAsync(connectionString));
-        Assert.Equal(2, historyAfterFirst.Count);
+        Assert.Equal(3, historyAfterFirst.Count);
     }
 
     [Theory]

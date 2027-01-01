@@ -402,7 +402,7 @@ public sealed class ChatEndpointTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(1, provider.Calls);
         Assert.Equal(before, await RowCountsAsync(connectionString));
-        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules"], before.Keys.Order().ToArray());
+        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules", "test_records"], before.Keys.Order().ToArray());
     }
 
     private static async Task ExecuteAsync(string connectionString, string sql)

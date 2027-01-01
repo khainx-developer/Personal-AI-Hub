@@ -46,11 +46,11 @@ public sealed class ModelRoutingPersistenceTests(PostgresFixture postgres) : ICl
     }
 
     [Fact]
-    public async Task Migration_creates_both_tables_empty_and_without_cloud_rules()
+    public async Task Migration_creates_all_tables_empty_and_without_cloud_rules()
     {
         var cs = await postgres.CreateMigratedDatabaseAsync(Ct);
 
-        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules"],
+        Assert.Equal(["__EFMigrationsHistory", "model_capabilities", "routing_rules", "test_records"],
             await QueryAsync(cs, "SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY table_name"));
         Assert.Equal(["0"], await QueryAsync(cs, "SELECT count(*) FROM routing_rules"));
         Assert.Equal(["0"], await QueryAsync(cs, "SELECT count(*) FROM model_capabilities"));

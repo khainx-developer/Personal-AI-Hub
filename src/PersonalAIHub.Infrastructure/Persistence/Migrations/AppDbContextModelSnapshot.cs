@@ -124,6 +124,27 @@ namespace PersonalAIHub.Infrastructure.Persistence.Migrations
 
                     b.ToTable("routing_rules", (string)null);
                 });
+
+            modelBuilder.Entity("PersonalAIHub.Domain.TestRecords.TestRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("test_records", (string)null);
+                });
 #pragma warning restore 612, 618
         }
     }
