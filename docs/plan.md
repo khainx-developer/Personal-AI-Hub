@@ -23,7 +23,7 @@ Acceptance:
 
 - [x] All core containers start reliably
 - [ ] API persists and retrieves a test record
-- [ ] API calls the local model runtime
+- [x] API calls the local model runtime (authenticated `POST /api/ai/chat` returned 200 from `qwen2.5:3b` via Ollama in about 3.2 s; the route is provisional and unbenchmarked)
 - [x] Data survives container recreation
 - [ ] No internal service is publicly exposed
 
