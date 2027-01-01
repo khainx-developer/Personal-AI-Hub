@@ -295,7 +295,7 @@ public sealed class BackupLibTests
             }
 
             Assert.Contains("models=model-a:1b,model-b:2b", result.Stdout);
-            Assert.Contains("shipped=0", result.Stdout);
+            Assert.Contains("shipped=1", result.Stdout);
         }
         finally
         {
