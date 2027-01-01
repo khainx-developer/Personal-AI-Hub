@@ -42,7 +42,8 @@ internal sealed class MigrationRunner(ILogger<MigrationRunner> logger)
                 .Options;
             await using var context = new AppDbContext(options);
             await context.Database.MigrateAsync(cancellationToken);
-            logger.LogInformation("Database migrations applied");
+            await LocalChatRouteSeeder.SeedAsync(context, cancellationToken);
+            logger.LogInformation("Database migrations applied and local chat route seeded");
             return MigrationExitCodes.Success;
         }
         catch (OperationCanceledException)
