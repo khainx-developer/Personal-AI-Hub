@@ -1,0 +1,27 @@
+# Opt-in development override: publishes Ollama on the host loopback only (127.0.0.1:11434).
+#
+# Operator note
+#   Start:  docker compose -f deploy/compose/core.compose.yml -f deploy/compose/dev.ollama-port.compose.yml up -d ollama
+#   Pull the pinned model (the name is the line in deploy/backup/models.txt):
+#           docker compose -f deploy/compose/core.compose.yml -f deploy/compose/dev.ollama-port.compose.yml exec ollama ollama pull qwen2.5:3b
+#   Ollama has outbound internet while this override is on. It is attached to an extra non-internal
+#   bridge network named `access`, and that network is needed for the port to publish: the `backend`
+#   network is internal, and a port on a container attached only to it is not reachable from the host.
+#   Tested on this machine: `backend` only fails; `backend` + `egress` fails; `egress` only works;
+#   `backend` + `access` works. Likely reason (an inference, not confirmed): Docker routes the published
+#   port through the network whose name sorts first, so the non-internal network must sort before
+#   `backend`. WARNING: renaming `access` to a name that sorts after `backend` can break the port.
+#   Pulling a model needs the outbound access; stop using the override once the model is pulled.
+#   core.compose.yml is not edited and publishes no ports.
+services:
+  ollama:
+    networks: [backend, access]
+    environment:
+      # With outbound access on, Ollama otherwise requests cloud model details from ollama.com.
+      OLLAMA_NO_CLOUD: "1"
+    ports:
+      - "127.0.0.1:11434:11434"
+
+networks:
+  access:
+    driver: bridge

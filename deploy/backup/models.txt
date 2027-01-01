@@ -1,2 +1,1 @@
-# none pulled yet
-# One pinned Ollama model name per line (for example name:tag). Milestone 2 replaces this comment with the pinned names.
+qwen2.5:3b

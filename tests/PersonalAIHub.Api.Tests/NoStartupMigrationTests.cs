@@ -1,5 +1,8 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using PersonalAIHub.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 
 namespace PersonalAIHub.Api.Tests;
@@ -68,5 +71,33 @@ public sealed class NoStartupMigrationTests
         var tables = (long)(await command.ExecuteScalarAsync(Ct))!;
 
         Assert.Equal(0, tables);
+    }
+
+    [Fact]
+    public async Task Starting_the_api_against_a_migrated_empty_database_seeds_nothing()
+    {
+        await using var postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
+        await postgres.StartAsync(Ct);
+        using var factory = new AuthTestFactory
+        {
+            ExtraConfig = new Dictionary<string, string?> { [DependencyKeys.Postgres] = postgres.GetConnectionString() },
+        };
+        using (var scope = factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await context.Database.MigrateAsync(Ct);
+        }
+
+        using var client = factory.CreateClient();
+        using var response = await client.GetAsync("/health/ready", Ct);
+        Assert.True(response.IsSuccessStatusCode);
+
+        await using var connection = new NpgsqlConnection(postgres.GetConnectionString());
+        await connection.OpenAsync(Ct);
+        foreach (var table in new[] { "routing_rules", "model_capabilities" })
+        {
+            await using var command = new NpgsqlCommand($"SELECT count(*) FROM {table}", connection);
+            Assert.Equal(0L, (long)(await command.ExecuteScalarAsync(Ct))!);
+        }
     }
 }
