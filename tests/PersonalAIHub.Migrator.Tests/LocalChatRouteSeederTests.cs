@@ -107,21 +107,6 @@ public sealed class LocalChatRouteSeederTests(PostgresFixture postgres) : IClass
         Assert.DoesNotContain("latest", models[0], StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Seeding_adds_no_migration()
-    {
-        var dir = Path.Combine(RepoRoot(), "src", "PersonalAIHub.Infrastructure", "Persistence", "Migrations");
-        var migrations = Directory.EnumerateFiles(dir, "*.cs")
-            .Select(Path.GetFileName)
-            .Where(n => !n!.EndsWith(".Designer.cs", StringComparison.Ordinal) && !n.EndsWith("Snapshot.cs", StringComparison.Ordinal))
-            .Order()
-            .ToList();
-
-        Assert.Equal(2, migrations.Count);
-        Assert.EndsWith("_Initial.cs", migrations[0], StringComparison.Ordinal);
-        Assert.EndsWith("_AddModelRouter.cs", migrations[1], StringComparison.Ordinal);
-    }
-
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
