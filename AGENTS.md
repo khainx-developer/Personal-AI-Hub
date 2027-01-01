@@ -55,6 +55,8 @@ powershell -File deploy/backup/restore-check.ps1        # restore the newest bac
 
 Backup and restore: see [docs/backup-restore.md](docs/backup-restore.md). `deploy/compose/core.compose.yml` publishes no ports and puts all services on an `internal: true` network, so scripts reach Postgres and Qdrant through `docker compose exec` or a container on the `backend` network. The Qdrant image has no curl or wget; use bash `/dev/tcp`, as the healthcheck does. Ollama model names are recorded only in `deploy/backup/models.txt`; Compose pins just the image tag.
 
+`dotnet test` runs `ComposeExposureTests`, which renders the Compose files and fails if a service publishes a port or joins a non-internal network without an allowlist entry. The only exceptions are the two Ollama ones from `dev.ollama-port.compose.yml`: the loopback port `127.0.0.1:11434` and the non-internal `access` network ([ADR 0018](docs/decisions/0018-no-internal-service-publicly-exposed.md)).
+
 Working-copy line endings are CRLF (`.gitattributes`, `.editorconfig`). Coding tools write LF, so convert new files to CRLF before the format gate runs.
 
 EF Core migrations: use `dotnet ef` (install the global tool, or pin it with a local tool manifest once the solution exists). Check that a generated migration does not drop and re-add a renamed column; hand-edit it to `RenameColumn` if it does.
