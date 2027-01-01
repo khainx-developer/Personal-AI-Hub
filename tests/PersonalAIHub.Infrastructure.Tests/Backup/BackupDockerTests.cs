@@ -60,6 +60,14 @@ public sealed class BackupDockerTests(BackupStackFixture stack)
     }
 
     [Fact]
+    public void Backup_counts_the_migrated_test_records_table()
+    {
+        var counts = JsonNode.Parse(File.ReadAllText(Path.Combine(Stack.PlainSet, "rowcounts.json")))!;
+
+        Assert.Equal(1, (int?)counts["public.test_records"]);
+    }
+
+    [Fact]
     public void Restore_check_passes_on_a_good_set_and_reports_qdrant_as_skipped()
     {
         var r = Stack.GoodCheck;

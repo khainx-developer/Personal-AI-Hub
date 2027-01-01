@@ -85,6 +85,19 @@ public sealed class BackupStackFixture : IAsyncLifetime
             """, Env);
         Assert.True(pgSeed.ExitCode == 0, "postgres seed failed: " + pgSeed.Combined);
 
+        // The schema comes from the generated migration SQL, piped in through the throwaway container; no port is published.
+        var migrationSql = Path.Combine(_root, "migrations.sql");
+        File.WriteAllText(migrationSql, MigrationSql.GenerateFullScript());
+        var schemaEnv = new Dictionary<string, string>(Env) { ["PAH_MIGRATION_SQL"] = migrationSql };
+        var schema = BackupTestSupport.RunInline("""
+            $pg = @('compose', '-f', (Get-ComposeFile), 'exec', '-T', 'postgres')
+            $sql = Get-Content -Raw -LiteralPath $env:PAH_MIGRATION_SQL
+            Invoke-Native 'docker' ($pg + @('sh', '-c', 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f -')) -InputText $sql -Throw | Out-Null
+            $row = "INSERT INTO test_records (id, text, created_at) VALUES (gen_random_uuid(), 'placeholder record', now());"
+            Invoke-Native 'docker' ($pg + @('sh', '-c', 'psql -v ON_ERROR_STOP=1 -U $POSTGRES_USER -d $POSTGRES_DB -f -')) -InputText $row -Throw | Out-Null
+            """, schemaEnv);
+        Assert.True(schema.ExitCode == 0, "migration schema failed: " + schema.Combined);
+
         var seed = BackupTestSupport.RunInline($$$"""
             $qd = @('compose', '-f', (Get-ComposeFile), 'exec', '-T', 'qdrant')
             Invoke-QdrantHttp $qd 'PUT' '/collections/probe_collection' '{"vectors":{"size":4,"distance":"Cosine"}}' | Out-Null
